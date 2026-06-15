@@ -1,0 +1,64 @@
+from pathlib import Path
+from zipfile import ZipFile
+
+root = Path("/mnt/data/GameHub_Complete")
+for d in ["snake","pong","tictactoe","memory","2048"]:
+    (root/d).mkdir(parents=True, exist_ok=True)
+
+home = """<!doctype html><html><head><meta charset="utf-8"><title>GameHub</title>
+<style>body{font-family:Arial;background:#111;color:#fff;text-align:center}.card{margin:10px;padding:15px;background:#222;display:inline-block}</style></head>
+<body><h1>🎮 GameHub</h1>
+<div class=card><a href="snake/" style="color:#0f0">Snake</a></div>
+<div class=card><a href="pong/" style="color:#0f0">Pong</a></div>
+<div class=card><a href="tictactoe/" style="color:#0f0">TicTacToe</a></div>
+<div class=card><a href="memory/" style="color:#0f0">Memory</a></div>
+<div class=card><a href="2048/" style="color:#0f0">2048</a></div>
+</body></html>"""
+(root/"index.html").write_text(home)
+
+(root/"privacy.html").write_text("<h1>Privacy Policy</h1><p>No personal data collected.</p>")
+(root/"about.html").write_text("<h1>About</h1><p>HTML5 games collection.</p>")
+(root/"contact.html").write_text("<h1>Contact</h1><p>your@email.com</p>")
+
+snake = """<!doctype html><html><body><canvas id=c width=400 height=400></canvas><div id=s>0</div>
+<script>
+let cv=c,ctx=cv.getContext('2d'),b=20,sc=0,d='R',sn=[{x:10,y:10}],f={x:5,y:5};
+onkeydown=e=>{if(e.key=='ArrowUp')d='U';if(e.key=='ArrowDown')d='D';if(e.key=='ArrowLeft')d='L';if(e.key=='ArrowRight')d='R';}
+setInterval(()=>{let h={...sn[0]};if(d=='U')h.y--;if(d=='D')h.y++;if(d=='L')h.x--;if(d=='R')h.x++;
+if(h.x<0||h.y<0||h.x>19||h.y>19){alert('Game Over');location.reload()}
+sn.unshift(h);if(h.x==f.x&&h.y==f.y){sc++;s.innerText=sc;f={x:Math.random()*20|0,y:Math.random()*20|0}}else sn.pop();
+ctx.clearRect(0,0,400,400);ctx.fillStyle='red';ctx.fillRect(f.x*b,f.y*b,b,b);ctx.fillStyle='green';sn.forEach(p=>ctx.fillRect(p.x*b,p.y*b,b,b));
+},120)
+</script></body></html>"""
+(root/"snake"/"index.html").write_text(snake)
+
+pong = """<!doctype html><html><body><canvas id=c width=500 height=300></canvas><script>
+let x=c.getContext('2d'),py=100,bx=250,by=150,vx=4,vy=3,score=0;
+onmousemove=e=>py=e.offsetY;
+setInterval(()=>{bx+=vx;by+=vy;if(by<0||by>300)vy=-vy;if(bx<20&&by>py&&by<py+80){vx=-vx;score++;}if(bx>500||bx<0){bx=250;by=150;}
+x.clearRect(0,0,500,300);x.fillRect(10,py,10,80);x.fillRect(bx,by,10,10);x.fillText('Score:'+score,10,10);},16);
+</script></body></html>"""
+(root/"pong"/"index.html").write_text(pong)
+
+ttt = """<!doctype html><html><body><h2>TicTacToe</h2><div id=b></div><script>
+let p='X',a=Array(9).fill('');
+for(let i=0;i<9;i++){let e=document.createElement('button');e.style.width='80px';e.style.height='80px';
+e.onclick=()=>{if(!a[i]){a[i]=p;e.innerText=p;p=p=='X'?'O':'X';}};b.append(e);if(i%3==2)b.append(document.createElement('br'));}
+</script></body></html>"""
+(root/"tictactoe"/"index.html").write_text(ttt)
+
+memory = """<!doctype html><html><body><h2>Memory</h2><div id=g></div><script>
+let vals=[1,1,2,2,3,3,4,4].sort(()=>Math.random()-.5),open=[];
+vals.forEach(v=>{let b=document.createElement('button');b.textContent='?';b.onclick=()=>{b.textContent=v;open.push([b,v]);if(open.length==2){if(open[0][1]!=open[1][1])setTimeout(()=>open.forEach(x=>x[0].textContent='?'),500);open=[];}};g.append(b)});
+</script></body></html>"""
+(root/"memory"/"index.html").write_text(memory)
+
+game2048 = """<!doctype html><html><body><h2>2048 Starter</h2><p>Use this as a base for full 2048 implementation.</p></body></html>"""
+(root/"2048"/"index.html").write_text(game2048)
+
+zip_path="/mnt/data/GameHub_Complete.zip"
+with ZipFile(zip_path,"w") as z:
+    for f in root.rglob("*"):
+        if f.is_file():
+            z.write(f, f.relative_to(root))
+print(zip_path)
